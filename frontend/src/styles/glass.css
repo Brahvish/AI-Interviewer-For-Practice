@@ -1,0 +1,171 @@
+/* ==========================================================================
+   Liquid Glass Design System
+   --------------------------------------------------------------------------
+   A frosted-glass material system inspired by visionOS / macOS Sonoma.
+   Buttons are the first (and currently only) consumer, but the tokens are
+   scoped globally so any future glass surface — a sheet, a toolbar, a
+   floating card — can reuse the same material instead of inventing a new
+   one. Everything below is structured in two layers:
+
+     1. TOKENS  — what the glass is made of (tint, border, glow, sheen,
+                  shadow). These are the only thing that differs between
+                  semantic roles (primary / secondary / ghost / danger).
+
+     2. .btn-glass — the physics. One primitive that defines backdrop blur,
+                  the sheen+tint background stack, layered shadows, hover
+                  lift, active press, focus ring and disabled state exactly
+                  once. The four `.btn-glass--*` modifiers below it do
+                  nothing but repoint the tokens at a different tint — they
+                  contain no behavior of their own.
+   ========================================================================== */
+
+:root {
+  /* --- Shared material physics: identical for every tint --- */
+  --glass-blur: 20px;
+  --glass-saturate: 180%;
+
+  --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 52%);
+  --glass-sheen-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0) 58%);
+  --glass-sheen-active: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 45%);
+
+  --glass-shadow-resting:
+    0 1px 1px rgba(0, 0, 0, 0.25),
+    0 10px 28px -12px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --glass-shadow-hover:
+    0 2px 3px rgba(0, 0, 0, 0.28),
+    0 18px 38px -12px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --glass-shadow-active:
+    inset 0 2px 6px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+  /* --- Tints: one per semantic role, each a translucent gradient (never a
+     flat opaque color — the page must show through) plus a matching
+     border and glow color used on hover. --- */
+
+  --glass-tint-primary: linear-gradient(155deg, rgba(220, 185, 122, 0.30) 0%, rgba(201, 164, 99, 0.12) 100%);
+  --glass-border-primary: rgba(220, 185, 122, 0.45);
+  --glass-glow-primary: rgba(201, 164, 99, 0.45);
+
+  --glass-tint-secondary: linear-gradient(155deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.03) 100%);
+  --glass-border-secondary: rgba(255, 255, 255, 0.14);
+  --glass-glow-secondary: rgba(255, 255, 255, 0.18);
+
+  --glass-tint-ghost: linear-gradient(155deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.01) 100%);
+  --glass-border-ghost: rgba(255, 255, 255, 0.08);
+  --glass-glow-ghost: rgba(255, 255, 255, 0.12);
+
+  --glass-tint-danger: linear-gradient(155deg, rgba(194, 104, 90, 0.26) 0%, rgba(194, 104, 90, 0.08) 100%);
+  --glass-border-danger: rgba(194, 104, 90, 0.40);
+  --glass-glow-danger: rgba(194, 104, 90, 0.40);
+  --glass-text-danger: #e2a89d;
+}
+
+/* ==========================================================================
+   .btn-glass — the single reusable button primitive
+   ========================================================================== */
+
+.btn-glass {
+  /* Defaults to the secondary tint; modifier classes below override these. */
+  --btn-tint: var(--glass-tint-secondary);
+  --btn-border: var(--glass-border-secondary);
+  --btn-glow: var(--glass-glow-secondary);
+  --btn-sheen: var(--glass-sheen);
+  --btn-text: #f2f1ed;
+
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid var(--btn-border);
+  background: var(--btn-sheen), var(--btn-tint);
+  color: var(--btn-text);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  box-shadow: var(--glass-shadow-resting);
+  transition:
+    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 260ms ease,
+    filter 260ms ease,
+    border-color 260ms ease;
+  will-change: transform;
+}
+
+/* Hover — brighter, more reflective, a gentle lift off the surface. */
+.btn-glass:hover:not(:disabled) {
+  --btn-sheen: var(--glass-sheen-hover);
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: var(--glass-shadow-hover), 0 0 30px -6px var(--btn-glow);
+}
+
+/* Active — pressed glass: the lift collapses, the surface compresses. */
+.btn-glass:active:not(:disabled) {
+  --btn-sheen: var(--glass-sheen-active);
+  transform: translateY(0) scale(0.985);
+  filter: brightness(0.97);
+  box-shadow: var(--glass-shadow-active);
+}
+
+/* Focus — accessible, but styled as part of the same material rather than
+   a generic browser ring: a tight light edge plus a soft gold halo. */
+.btn-glass:focus-visible {
+  outline: none;
+  box-shadow:
+    var(--glass-shadow-resting),
+    0 0 0 3px rgba(201, 164, 99, 0.45),
+    0 0 0 1px rgba(242, 241, 237, 0.5);
+}
+
+/* Disabled — still frosted, just dim and unresponsive. */
+.btn-glass:disabled {
+  opacity: 0.5;
+  filter: saturate(0.6);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: var(--glass-shadow-resting);
+}
+
+/* Graceful fallback for browsers without backdrop-filter support: the
+   translucent gradient alone reads a little washed-out against arbitrary
+   content, so give it a touch more body. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .btn-glass {
+    background: var(--btn-sheen), var(--btn-tint), #1c1f24;
+  }
+}
+
+/* --- Semantic variants: pure token swaps, no behavior of their own --- */
+
+.btn-glass--primary {
+  --btn-tint: var(--glass-tint-primary);
+  --btn-border: var(--glass-border-primary);
+  --btn-glow: var(--glass-glow-primary);
+}
+
+.btn-glass--secondary {
+  --btn-tint: var(--glass-tint-secondary);
+  --btn-border: var(--glass-border-secondary);
+  --btn-glow: var(--glass-glow-secondary);
+}
+
+.btn-glass--ghost {
+  --btn-tint: var(--glass-tint-ghost);
+  --btn-border: var(--glass-border-ghost);
+  --btn-glow: var(--glass-glow-ghost);
+  --btn-text: #9a9ca3;
+}
+
+.btn-glass--ghost:hover:not(:disabled) {
+  --btn-text: #f2f1ed;
+}
+
+.btn-glass--danger {
+  --btn-tint: var(--glass-tint-danger);
+  --btn-border: var(--glass-border-danger);
+  --btn-glow: var(--glass-glow-danger);
+  --btn-text: var(--glass-text-danger);
+}
