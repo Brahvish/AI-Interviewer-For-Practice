@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { BookOpen, Check, History, ListChecks, Plus, Target, TrendingUp, TriangleAlert } from "lucide-react";
-import { AppNavbar } from "@/components/layout/AppNavbar";
+import { PublicNavbar } from "@/components/layout/PublicNavbar";
+import { BackgroundEffects } from "@/components/layout/BackgroundEffects";
+import { Footer } from "@/components/layout/Footer";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { ScoreSummary } from "@/components/feedback/ScoreSummary";
 import { InsightList } from "@/components/feedback/InsightList";
 import { MessageBubble } from "@/components/interview/MessageBubble";
-import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
 import { getHistoryRecord } from "@/services/historyApi";
 import { ApiError } from "@/lib/api";
@@ -49,11 +50,12 @@ export function FeedbackPage() {
   if (error || !record) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center">
+        <BackgroundEffects />
         <TriangleAlert size={20} className="text-terracotta" />
         <p className="text-[14px] text-ink-secondary">{error ?? "That interview record doesn't exist."}</p>
-        <Button variant="secondary" onClick={() => navigate("/history")}>
+        <button className="btn btn-sm btn-secondary glass glass-btn" onClick={() => navigate("/history")}>
           Back to history
-        </Button>
+        </button>
       </div>
     );
   }
@@ -62,27 +64,33 @@ export function FeedbackPage() {
 
   return (
     <div className="min-h-screen">
-      <AppNavbar />
-      <PageContainer className="py-12">
+      <BackgroundEffects />
+      <PublicNavbar />
+      <main className="narrow">
+        <div className="container" style={{ maxWidth: "1000px" }}>
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="text-[1.8rem] font-semibold tracking-tight text-ink-primary">
+          <div className="page-hero" style={{ padding: "0 0 40px", textAlign: "left" }}>
+            <div className="badge glass reveal in" style={{ marginBottom: "16px" }}>
+              <span className="badge-dot"></span>
               Evaluation
+            </div>
+            <h1 className="reveal in" style={{ fontSize: "clamp(32px, 4vw, 48px)", marginBottom: "8px" }}>
+              Session <span className="serif">Results</span>.
             </h1>
-            <p className="mt-1.5 text-[14px] text-ink-secondary">
+            <p className="reveal in">
               {record.config.role} · {record.config.experience} · {record.config.interviewType}
             </p>
           </div>
-          <div className="flex gap-2.5">
+          <div className="flex gap-2.5 pb-10">
             <Link to="/history">
-              <Button variant="secondary" size="sm">
+              <button className="btn btn-sm btn-secondary glass glass-btn" style={{ padding: "10px 16px" }}>
                 <History size={14} /> History
-              </Button>
+              </button>
             </Link>
             <Link to="/setup">
-              <Button size="sm">
+              <button className="btn btn-sm btn-primary glass-btn" style={{ padding: "10px 16px" }}>
                 <Plus size={14} /> New interview
-              </Button>
+              </button>
             </Link>
           </div>
         </div>
@@ -91,7 +99,7 @@ export function FeedbackPage() {
           <ScoreSummary evaluation={evaluation} />
 
           <div className="space-y-5">
-            <div className="rounded-lg border border-border bg-base-surface p-5">
+            <div className="rounded-lg glass p-5">
               <h3 className="text-[13.5px] font-semibold text-ink-primary">Summary</h3>
               <p className="mt-2 text-[13.5px] leading-relaxed text-ink-secondary">
                 {evaluation.summary}
@@ -117,7 +125,7 @@ export function FeedbackPage() {
             {showTranscript ? "Hide" : "Show"} full transcript
           </button>
           {showTranscript && (
-            <div className="mt-4 rounded-lg border border-border bg-base-surface p-5">
+            <div className="mt-4 rounded-lg glass p-5">
               <div className="flex flex-col gap-4">
                 {record.transcript.map((turn, idx) => (
                   <MessageBubble
@@ -136,7 +144,9 @@ export function FeedbackPage() {
             </div>
           )}
         </div>
-      </PageContainer>
+        </div>
+      </main>
+      <Footer />
     </div>
   );
 }

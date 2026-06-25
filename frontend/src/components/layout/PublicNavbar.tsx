@@ -1,27 +1,41 @@
-import { Link } from "react-router-dom";
-import { Logo } from "./Logo";
-import { Button } from "@/components/ui/Button";
+import { Link, useLocation } from "react-router-dom";
 
-export function PublicNavbar() {
+interface Props {
+  isInterview?: boolean;
+}
+
+export function PublicNavbar({ isInterview }: Props) {
+  const location = useLocation();
+
   return (
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-base/80 backdrop-blur">
-      <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-6">
-        <Logo />
-        <nav className="hidden items-center gap-7 text-sm text-ink-secondary md:flex">
-          <a href="#features" className="hover:text-ink-primary transition-colors">
-            Features
-          </a>
-          <a href="#how-it-works" className="hover:text-ink-primary transition-colors">
-            How it works
-          </a>
-          <a href="#faq" className="hover:text-ink-primary transition-colors">
-            FAQ
-          </a>
-        </nav>
-        <Link to="/setup">
-          <Button size="sm">Start practicing</Button>
-        </Link>
+    <nav className="glass-nav glass">
+      <Link to="/" className="nav-logo">
+        <span className="nav-logo-mark">A</span>
+        Interview&nbsp;Ace
+      </Link>
+      <div className="nav-links">
+        {!isInterview ? (
+          <>
+            <Link to="/features" className={location.pathname === "/features" ? "active" : ""}>Features</Link>
+            <Link to="/how-it-works" className={location.pathname === "/how-it-works" ? "active" : ""}>How it works</Link>
+            <Link to="/open-source" className={location.pathname === "/open-source" ? "active" : ""}>Open source</Link>
+            <Link to="/install" className={location.pathname === "/install" ? "active" : ""}>Install</Link>
+          </>
+        ) : null}
       </div>
-    </header>
+      {!isInterview ? (
+        <Link to="/setup" className="nav-cta glass glass-btn">
+          Start practicing →
+        </Link>
+      ) : (
+        <Link to="/" className="nav-cta glass glass-btn" onClick={(e) => {
+          if (!confirm("Are you sure you want to end this session?")) {
+            e.preventDefault();
+          }
+        }}>
+          End session
+        </Link>
+      )}
+    </nav>
   );
 }

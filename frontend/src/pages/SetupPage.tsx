@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { AppNavbar } from "@/components/layout/AppNavbar";
-import { PageContainer } from "@/components/layout/PageContainer";
+import { PublicNavbar } from "@/components/layout/PublicNavbar";
+import { BackgroundEffects } from "@/components/layout/BackgroundEffects";
+import { Footer } from "@/components/layout/Footer";
 import { RoleSelector } from "@/components/setup/RoleSelector";
 import { ExperienceSelector } from "@/components/setup/ExperienceSelector";
 import { TypeSelector } from "@/components/setup/TypeSelector";
 import { CountSelector } from "@/components/setup/CountSelector";
-import { SetupSummary } from "@/components/setup/SetupSummary";
 import type {
   ExperienceLevel,
   InterviewConfig,
@@ -23,68 +23,93 @@ export function SetupPage() {
   const [interviewType, setInterviewType] = useState<InterviewType | null>(null);
   const [questionCount, setQuestionCount] = useState<QuestionCount | null>(null);
 
-  const config: Partial<InterviewConfig> = {
-    role: role ?? undefined,
-    experience: experience ?? undefined,
-    interviewType: interviewType ?? undefined,
-    questionCount: questionCount ?? undefined,
-  };
+  const isReady = role && experience && interviewType && questionCount;
 
   function handleBegin() {
-    if (!role || !experience || !interviewType || !questionCount) return;
+    if (!isReady) return;
     const fullConfig: InterviewConfig = { role, experience, interviewType, questionCount };
     navigate("/interview", { state: { config: fullConfig } });
   }
 
   return (
-    <div className="min-h-screen">
-      <AppNavbar />
-      <PageContainer className="py-12">
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
-          <h1 className="text-[1.8rem] font-semibold tracking-tight text-ink-primary">
-            Set up your session
-          </h1>
-          <p className="mt-1.5 text-[14px] text-ink-secondary">
-            Four choices, then Ace takes it from there.
-          </p>
-        </motion.div>
+    <>
+      <BackgroundEffects />
+      <PublicNavbar />
+      
+      <main className="narrow">
+        <div className="container" style={{ maxWidth: "800px" }}>
+          
+          <div className="page-hero" style={{ paddingBottom: "40px" }}>
+            <div className="badge glass reveal in">
+              <span className="badge-dot"></span>
+              Setup
+            </div>
+            <h1 className="reveal in" style={{ marginTop: "24px" }}>
+              Configure your <span className="serif">session</span>.
+            </h1>
+            <p className="reveal in">Four quick choices, then Ace takes it from there.</p>
+          </div>
 
-        <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_300px]">
-          <div className="space-y-9">
-            <section>
-              <h2 className="mb-3 text-[13px] font-semibold uppercase tracking-wide text-ink-tertiary">
-                Role
-              </h2>
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }} 
+            animate={{ opacity: 1, y: 0 }} 
+            transition={{ duration: 0.5 }}
+            className="workspace-grid"
+            style={{ display: "flex", flexDirection: "column", gap: "32px" }}
+          >
+            {/* Section 1: Role */}
+            <div className="panel-card glass">
+              <div className="panel-title">
+                <span className="pulse-dot"></span>
+                1. Role
+              </div>
               <RoleSelector value={role} onChange={setRole} />
-            </section>
+            </div>
 
-            <section>
-              <h2 className="mb-3 text-[13px] font-semibold uppercase tracking-wide text-ink-tertiary">
-                Experience level
-              </h2>
+            {/* Section 2: Experience */}
+            <div className="panel-card glass">
+              <div className="panel-title">
+                <span className="pulse-dot" style={{ animationDelay: "0.5s" }}></span>
+                2. Experience level
+              </div>
               <ExperienceSelector value={experience} onChange={setExperience} />
-            </section>
+            </div>
 
-            <section>
-              <h2 className="mb-3 text-[13px] font-semibold uppercase tracking-wide text-ink-tertiary">
-                Interview format
-              </h2>
+            {/* Section 3: Format */}
+            <div className="panel-card glass">
+              <div className="panel-title">
+                <span className="pulse-dot" style={{ animationDelay: "1s" }}></span>
+                3. Interview format
+              </div>
               <TypeSelector value={interviewType} onChange={setInterviewType} />
-            </section>
+            </div>
 
-            <section>
-              <h2 className="mb-3 text-[13px] font-semibold uppercase tracking-wide text-ink-tertiary">
-                Question count
-              </h2>
+            {/* Section 4: Count */}
+            <div className="panel-card glass">
+              <div className="panel-title">
+                <span className="pulse-dot" style={{ animationDelay: "1.5s" }}></span>
+                4. Question count
+              </div>
               <CountSelector value={questionCount} onChange={setQuestionCount} />
-            </section>
-          </div>
+            </div>
 
-          <div className="lg:sticky lg:top-24 lg:self-start">
-            <SetupSummary config={config} loading={false} error={null} onBegin={handleBegin} />
-          </div>
+            {/* CTA */}
+            <div className="text-center" style={{ marginTop: "20px", marginBottom: "60px" }}>
+              <button 
+                className={`btn btn-primary glass-btn ${!isReady ? "opacity-50 cursor-not-allowed" : ""}`}
+                onClick={handleBegin}
+                disabled={!isReady}
+                style={{ padding: "18px 36px", fontSize: "16px" }}
+              >
+                Start practicing
+                <span className="arrow">→</span>
+              </button>
+            </div>
+          </motion.div>
         </div>
-      </PageContainer>
-    </div>
+      </main>
+
+      <Footer />
+    </>
   );
 }

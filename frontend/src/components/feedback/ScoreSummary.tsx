@@ -7,7 +7,7 @@ export function ScoreSummary({ evaluation }: { evaluation: EvaluationResult }) {
   const animatedOverall = useCountUp(evaluation.overallScore, 900);
 
   return (
-    <div className="relative rounded-lg border border-border bg-base-surface p-6">
+    <div className="relative rounded-lg glass p-6">
       <CornerIndex rank="EV" suit="diamond" tone="ace" />
       <div className="flex flex-col items-center gap-1 border-b border-border pb-6 pt-2 text-center">
         <span className="font-mono text-[12px] uppercase tracking-wide text-ink-tertiary">

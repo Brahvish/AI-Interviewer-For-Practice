@@ -19,7 +19,7 @@ export function InsightList({ title, icon: Icon, items, tone = "steel" }: Insigh
   if (items.length === 0) return null;
 
   return (
-    <div className="rounded-lg border border-border bg-base-surface p-5">
+    <div className="rounded-lg glass p-5">
       <div className="flex items-center gap-2">
         <Icon size={15} className={toneClasses[tone]} />
         <h3 className="text-[13.5px] font-semibold text-ink-primary">{title}</h3>

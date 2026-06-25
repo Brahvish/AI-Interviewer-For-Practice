@@ -6,9 +6,17 @@ import { FeedbackPage } from "@/pages/FeedbackPage";
 import { HistoryPage } from "@/pages/HistoryPage";
 import { AnalyticsPage } from "@/pages/AnalyticsPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
+import { FeaturesPage } from "@/pages/FeaturesPage";
+import { HowItWorksPage } from "@/pages/HowItWorksPage";
+import { OpenSourcePage } from "@/pages/OpenSourcePage";
+import { InstallPage } from "@/pages/InstallPage";
 
 export const router = createBrowserRouter([
   { path: "/", element: <LandingPage /> },
+  { path: "/features", element: <FeaturesPage /> },
+  { path: "/how-it-works", element: <HowItWorksPage /> },
+  { path: "/open-source", element: <OpenSourcePage /> },
+  { path: "/install", element: <InstallPage /> },
   { path: "/setup", element: <SetupPage /> },
   { path: "/interview", element: <InterviewSessionPage /> },
   { path: "/feedback/:id", element: <FeedbackPage /> },
