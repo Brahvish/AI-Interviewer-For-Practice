@@ -11,21 +11,27 @@ in a single JSON file on disk.
 - **Configurable sessions** — role (Software Engineer, Frontend, Backend, Full Stack, Data
   Analyst), experience level, interview type (Technical / Behavioral / Mixed), and question
   count (5 / 10 / 15).
+- **Premium "Liquid Glass" UI** — a gorgeous, state-of-the-art interface with mesh gradients,
+  floating animated orbs, glassmorphism cards, and fluid animations that make the entire 
+  experience feel deeply engaging.
 - **A live interviewer**, "Ace," who asks one question at a time, decides whether to follow up
   based on your actual answer (capped at two follow-ups per question by the backend, not just
-  by prompting), and adapts difficulty as the session goes.
+  by prompting), and adapts difficulty as the session goes. Features a built-in voice recording 
+  toggle interface (ready for future audio integrations) alongside standard text input.
 - **A structured evaluation** at the end: Technical, Communication, Problem-Solving, and
   Confidence scores (0–10), an overall score weighted by interview type, plus strengths,
   weaknesses, missed concepts, improvement suggestions, learning resources, and recommended
   topics — all generated against a written rubric, not an open-ended prompt.
 - **Local history and analytics** — every completed session is saved to a local JSON file,
   searchable and deletable, with a dashboard showing your score trend over time.
+- **Integrated Marketing Pages** — fully integrated, beautifully designed static pages detailing 
+  features, installation guides, open source goals, and how the platform works.
 
 ## Tech stack
 
 | Layer | Stack |
 |---|---|
-| Frontend | React 18, TypeScript, Vite, Tailwind CSS, Framer Motion, React Router, Recharts |
+| Frontend | React 18, TypeScript, Vite, Tailwind CSS, Custom Glass CSS, Framer Motion, React Router, Recharts |
 | Backend | Node.js, Express, TypeScript, Zod |
 | AI | Ollama running Gemma 3, called over the local `/api/chat` endpoint |
 | Storage | A single JSON file (`backend/src/data/interviews.json`) — no database |
