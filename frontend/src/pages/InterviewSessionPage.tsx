@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { PublicNavbar } from "@/components/layout/PublicNavbar";
 import { BackgroundEffects } from "@/components/layout/BackgroundEffects";
 import { useInterviewSession } from "@/hooks/useInterviewSession";
+import { useSpeechToText } from "@/hooks/useSpeechToText";
 import type { InterviewConfig } from "@/types/interview.types";
 
 interface LocationState {
@@ -29,7 +30,10 @@ export function InterviewSessionPage() {
 
   const hasStarted = useRef(false);
   const [answerText, setAnswerText] = useState("");
-  const [isRecording, setIsRecording] = useState(false);
+  
+  const { isRecording, toggleRecording, stopRecording } = useSpeechToText({
+    onTranscriptChange: (text) => setAnswerText(text)
+  });
 
   useEffect(() => {
     if (!config) {
@@ -51,6 +55,9 @@ export function InterviewSessionPage() {
 
   const handleAnswerSubmit = async () => {
     if (!answerText.trim()) return;
+    if (isRecording) {
+      stopRecording();
+    }
     const success = await answer(answerText);
     if (success) {
       setAnswerText("");
@@ -127,11 +134,11 @@ export function InterviewSessionPage() {
                       className={`mic-btn glass ${isRecording ? "recording" : ""}`} 
                       title="Record voice answer" 
                       aria-label="Record"
-                      onClick={() => setIsRecording(!isRecording)}
+                      onClick={() => toggleRecording(answerText)}
                     >
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/></svg>
                     </button>
-                    <button className="btn btn-sm btn-secondary glass glass-btn" type="button" onClick={() => { setAnswerText(""); setIsRecording(false); }}>
+                    <button className="btn btn-sm btn-secondary glass glass-btn" type="button" onClick={() => { setAnswerText(""); stopRecording(); }}>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
                       Clear
                     </button>
